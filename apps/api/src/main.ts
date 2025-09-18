@@ -1,33 +1,16 @@
-import 'reflect-metadata';
-import { ValidationPipe } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import express from "express";
+import cors from "cors";
+import multer from "multer";
 
-import { AppModule } from './app.module';
-import { WinstonLogger } from './common/winston.logger';
+const port = 4000;
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    cors: true,
-    logger: new WinstonLogger(),
-  });
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: false,
-      transform: true,
-    }),
-  );
+const upload = multer({dest: "uploads/"});
+const app = express();
+app.use(cors());
+app.use(express.json());
 
-  const config = new DocumentBuilder()
-    .setTitle('Auth Template API')
-    .setDescription('Minimal API exposing auth and profile endpoints')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app as any, config);
-  SwaggerModule.setup('docs', app as any, document);
-  await app.listen(process.env.PORT ? Number(process.env.PORT) : 3001);
-}
 
-bootstrap();
+
+app.listen(4000, () => {
+  console.log("Backend running on http://localhost:4000");
+})
